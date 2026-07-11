@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serhii Ryasyk — Video Editor</title>
+<meta name="description" content="Serhii Ryasyk — Video editor for YouTube, TikTok, Reels and Shorts. Crypto, food, beauty, gaming and advertising content for US & European brands.">
+<script>
+  // Set the initial theme before styles paint, based on the visitor's system preference.
+  (function(){
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    document.documentElement.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"]{
+    --bg: #121316;
+    --panel: #1B1D22;
+    --panel-2: #202329;
+    --border: #2B2E35;
+    --teal: #35C9B0;
+    --teal-strong: #35C9B0;
+    --orange: #F2894E;
+    --orange-strong: #F2894E;
+    --red: #FF5A5A;
+    --red-strong: #FF5A5A;
+    --slate: #6E86A8;
+    --slate-strong: #6E86A8;
+    --text: #ECEDEF;
+    --text-dim: #90939B;
+    --text-dimmer: #55585F;
+    --nav-bg: rgba(18,19,22,0.72);
+    --overlay-fill: rgba(255,255,255,0.03);
+    --frame-line: rgba(255,255,255,0.07);
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  [data-theme="light"]{
+    --bg: #F4F5F2;
+    --panel: #FFFFFF;
+    --panel-2: #ECEDE9;
+    --border: #DBDDD8;
+    --teal: #35C9B0;
+    --teal-strong: #0E9C86;
+    --orange: #F2894E;
+    --orange-strong: #C9611F;
+    --red: #FF5A5A;
+    --red-strong: #D93F3F;
+    --slate: #6E86A8;
+    --slate-strong: #45607E;
+    --text: #16181C;
+    --text-dim: #55585F;
+    --text-dimmer: #8B8E93;
+    --nav-bg: rgba(244,245,242,0.78);
+    --overlay-fill: rgba(0,0,0,0.03);
+    --frame-line: rgba(0,0,0,0.08);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(53,201,176,0.08), transparent 60%),
+      radial-gradient(ellipse 900px 500px at 90% 10%, rgba(242,137,78,0.07), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s ease, color .3s ease;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img,svg{ display:block; }
+  button{ font:inherit; background:none; border:none; cursor:pointer; color:inherit; }
+
+  :focus-visible{
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.is-visible{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:16px 28px;
+    background:var(--nav-bg);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease, background-color .3s ease;
+  }
+  .nav.is-scrolled{ border-bottom-color:var(--border); }
+  .nav__mark{ display:flex; align-items:center; gap:10px; }
+  .nav__badge{
+    width:30px; height:30px; border-radius:7px;
+    background:linear-gradient(135deg, var(--teal), var(--orange));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-weight:600; font-size:12px; color:#0d0e10;
+    flex:0 0 auto;
+  }
+  .nav__name{ font-family:var(--mono); font-size:13px; color:var(--text-dim); }
+  .nav__name b{ color:var(--text); font-weight:500; }
+  .nav__controls{ display:flex; align-items:center; gap:12px; }
+
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.02em;
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 20px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    transition:border-color .25s ease, background .25s ease, transform .15s ease;
+    white-space:nowrap;
+  }
+  .btn--primary{ background:var(--teal); color:#0d1210; border-color:var(--teal); font-weight:600; }
+  .btn--primary:hover{ transform:translateY(-1px); background:#3fe0c3; }
+  .btn--ghost:hover{ border-color:var(--text-dim); }
+  .btn--ghost{ color:var(--text); }
+
+  /* ---------- theme toggle ---------- */
+  .theme-toggle{
+    width:38px; height:38px; flex:0 0 auto;
+    border-radius:50%;
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim);
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .theme-toggle:hover{ border-color:var(--text-dim); color:var(--text); }
+  .theme-toggle svg{ width:16px; height:16px; }
+  .icon-sun, .icon-moon{ display:none; }
+  [data-theme="dark"] .icon-sun{ display:block; }
+  [data-theme="light"] .icon-moon{ display:block; }
+
+  /* ---------- language switch ---------- */
+  .lang-switch{
+    display:inline-flex; align-items:center; gap:2px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:3px;
+  }
+  .lang-btn{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.04em;
+    padding:6px 12px;
+    border-radius:999px;
+    color:var(--text-dim);
+    transition:background .2s ease, color .2s ease;
+  }
+  .lang-btn.is-active{ background:var(--panel-2); color:var(--text); }
+  .lang-btn:hover:not(.is-active){ color:var(--text); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:110px 0 90px;
+    min-height:86vh;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative;
+  }
+  .hero__top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:56px;
+  }
+  .rec{ display:flex; align-items:center; gap:8px; }
+  .rec__dot{
+    width:8px; height:8px; border-radius:50%; background:var(--red);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:1;} 50%{ opacity:.25; } }
+  @media (prefers-reduced-motion: reduce){ .rec__dot{ animation:none; } }
+  .timecode{ font-family:var(--mono); font-size:12px; color:var(--text-dimmer); letter-spacing:0.05em; }
+
+  .hero__name{
+    font-family:var(--display);
+    font-weight:400;
+    letter-spacing:0.01em;
+    line-height:0.9;
+    font-size:clamp(64px, 12vw, 148px);
+    text-transform:uppercase;
+  }
+  .hero__name span{ display:block; }
+  .hero__name .accent{ color:var(--teal-strong); }
+
+  .hero__role{
+    font-family:var(--mono);
+    font-size:clamp(14px,2vw,18px);
+    color:var(--text-dim);
+    margin-top:18px;
+    letter-spacing:0.04em;
+  }
+
+  .hero__bio{
+    max-width:520px;
+    margin-top:26px;
+    font-size:17px;
+    color:var(--text-dim);
+  }
+
+  .hero__cta{
+    display:flex; flex-wrap:wrap; gap:14px;
+    margin-top:40px;
+  }
+
+  .hero__tags{
+    margin-top:64px;
+    display:flex; flex-wrap:wrap; gap:10px 22px;
+    padding-top:20px;
+    border-top:1px solid var(--border);
+  }
+  .hero__tags span{ font-family:var(--mono); font-size:12px; color:var(--text-dimmer); letter-spacing:0.04em; }
+  .hero__tags b{ color:var(--text-dim); font-weight:500; }
+
+  /* ---------- section shell ---------- */
+  section{ padding:100px 0; border-top:1px solid var(--border); transition:border-color .3s ease; }
+  .section__head{ margin-bottom:48px; }
+  .section__title{
+    font-family:var(--display);
+    text-transform:uppercase;
+    font-size:clamp(34px,5vw,54px);
+    line-height:1;
+    margin-top:10px;
+  }
+
+  /* ---------- about ---------- */
+  .about__grid{
+    display:grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap:56px;
+    align-items:start;
+  }
+  .about p{ font-size:17px; color:var(--text-dim); max-width:52ch; }
+  .about p + p{ margin-top:16px; }
+
+  .meta{
+    border-left:1px solid var(--border);
+    padding-left:22px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .meta__row dt{ font-family:var(--mono); font-size:11px; color:var(--text-dimmer); letter-spacing:0.1em; text-transform:uppercase; }
+  .meta__row dd{ font-size:15px; margin-top:4px; color:var(--text); }
+
+  @media (max-width:760px){
+    .about__grid{ grid-template-columns:1fr; }
+    .meta{ border-left:none; border-top:1px solid var(--border); padding-left:0; padding-top:22px; }
+  }
+
+  /* ---------- timeline (signature element) ---------- */
+  .timeline{ overflow-x:auto; padding-bottom:8px; }
+  .timeline__inner{ min-width:640px; }
+
+  .ruler{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    padding-bottom:10px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:22px;
+  }
+  .ruler span{
+    font-family:var(--mono); font-size:12px; color:var(--text-dimmer); letter-spacing:0.05em;
+  }
+  .ruler span:nth-child(1){ grid-column:1; }
+  .ruler span:nth-child(2){ grid-column:3; }
+  .ruler span:nth-child(3){ grid-column:5; }
+  .ruler span:nth-child(4){ grid-column:6; text-align:right; color:var(--red-strong); display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+
+  .track{ display:flex; align-items:center; gap:16px; margin-bottom:14px; }
+  .track:last-child{ margin-bottom:0; }
+  .track__label{
+    width:34px; flex:0 0 auto;
+    font-family:var(--mono); font-size:12px; color:var(--text-dimmer);
+  }
+  .track__lane{
+    flex:1 1 auto;
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    background:
+      linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / calc(100%/6) 100%;
+    height:64px;
+    border-radius:8px;
+  }
+  .clip{
+    grid-row:1;
+    border-radius:8px;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:8px 16px;
+    border:1px solid transparent;
+  }
+  .clip__job{ font-size:13px; font-weight:600; }
+  .clip__meta{ font-family:var(--mono); font-size:11px; margin-top:2px; opacity:0.8; }
+
+  .clip--crypto{ grid-column:3 / 7; background:rgba(53,201,176,0.14); border-color:rgba(53,201,176,0.45); color:var(--teal-strong); }
+  .clip--freelance{ grid-column:1 / 7; background:rgba(242,137,78,0.13); border-color:rgba(242,137,78,0.4); color:var(--orange-strong); }
+  .clip--cooking{ grid-column:1 / 5; background:rgba(110,134,168,0.14); border-color:rgba(110,134,168,0.4); color:var(--slate-strong); }
+
+  .clip--active .clip__job::after{
+    content:'';
+    display:inline-block;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--red);
+    margin-left:8px;
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .clip--active .clip__job::after{ animation:none; } }
+
+  /* ---------- tools ---------- */
+  .tools__grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .tool{
+    background:var(--panel);
+    padding:26px 22px;
+    transition:background .25s ease;
+  }
+  .tool:hover{ background:var(--panel-2); }
+  .tool__label{ font-family:var(--mono); font-size:11px; color:var(--text-dimmer); letter-spacing:0.08em; }
+  .tool__name{ font-size:16px; margin-top:8px; }
+
+  @media (max-width:760px){
+    .tools__grid{ grid-template-columns:repeat(2, 1fr); }
+  }
+  @media (max-width:480px){
+    .tools__grid{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- reel / portfolio ---------- */
+  .player{
+    position:relative;
+    aspect-ratio:16/7;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:
+      linear-gradient(120deg, rgba(53,201,176,0.10), rgba(242,137,78,0.10)),
+      var(--panel);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px;
+    overflow:hidden;
+    transition:border-color .25s ease;
+  }
+  .player:hover{ border-color:var(--teal); }
+  .player__play{
+    width:64px; height:64px; border-radius:50%;
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    background:var(--overlay-fill);
+    color:var(--text);
+  }
+  .player__play svg{ margin-left:3px; }
+  .player__label{ font-family:var(--mono); font-size:13px; letter-spacing:0.08em; color:var(--text); }
+  .player__sub{ font-size:13px; color:var(--text-dimmer); }
+  .player__frame{
+    position:absolute; inset:14px;
+    border:1px solid var(--frame-line);
+    border-radius:8px;
+    pointer-events:none;
+  }
+  .player__corner{ position:absolute; font-family:var(--mono); font-size:11px; color:var(--text-dimmer); }
+  .player__corner--tl{ top:24px; left:24px; }
+  .player__corner--br{ bottom:24px; right:24px; }
+
+  /* ---------- contact ---------- */
+  .contact{ padding-bottom:120px; }
+  .contact__grid{
+    display:flex; flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:40px;
+  }
+  .contact__text p{ color:var(--text-dim); max-width:44ch; margin-top:14px; font-size:16px; }
+  .contact__links{ display:flex; flex-direction:column; gap:14px; align-items:flex-end; }
+  @media (max-width:640px){ .contact__links{ align-items:flex-start; } }
+
+  .contact__phone{ font-family:var(--mono); font-size:14px; color:var(--text-dim); }
+  .contact__langs{ font-family:var(--mono); font-size:12px; color:var(--text-dimmer); }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--border);
+    padding:28px;
+    display:flex; flex-wrap:wrap; gap:16px;
+    justify-content:space-between;
+    align-items:center;
+    font-family:var(--mono); font-size:12px; color:var(--text-dimmer);
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav__mark">
+    <div class="nav__badge">SR</div>
+    <div class="nav__name"><b data-i18n="nav.name">Serhii Ryasyk</b> — <span data-i18n="nav.role">Video Editor</span></div>
+  </div>
+  <div class="nav__controls">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light / dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.3A8.4 8.4 0 1 1 9.7 4a6.9 6.9 0 0 0 10.3 10.3Z"/></svg>
+    </button>
+    <a class="btn btn--primary" href="https://t.me/Pixelesation" target="_blank" rel="noopener">Telegram →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero__top">
+      <div class="rec"><span class="rec__dot"></span><span class="eyebrow" data-i18n="hero.eyebrow">Rec — Video Editor</span></div>
+      <div class="timecode" id="timecode">00:00:00:00</div>
+    </div>
+
+    <h1 class="hero__name">
+      <span data-i18n="hero.name.first">Serhii</span>
+      <span class="accent" data-i18n="hero.name.last">Ryasyk</span>
+    </h1>
+    <div class="hero__role" data-i18n="hero.role">Video Editor — YouTube · TikTok · Reels · Shorts</div>
+
+    <p class="hero__bio" data-i18n="hero.bio">Serhii edits video for a living — long-form YouTube tutorials, fast-cut Shorts, and Reels built to stop the scroll. Two years in, running the full pipeline from color to sound to final export for brands across the US and Europe.</p>
+
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="https://t.me/Pixelesation" target="_blank" rel="noopener" data-i18n="hero.cta1">Message on Telegram</a>
+      <a class="btn btn--ghost" href="#timeline" data-i18n="hero.cta2">See the timeline ↓</a>
+    </div>
+
+    <div class="hero__tags">
+      <span><b data-i18n="hero.tagsLabel">Industries</b> — <span data-i18n="hero.tagsList">Crypto · Health &amp; Beauty · Food · Gaming · Advertising</span></span>
+    </div>
+  </div>
+</header>
+
+<section id="about" class="about">
+  <div class="wrap">
+    <div class="about__grid">
+      <div class="reveal">
+        <div class="eyebrow" data-i18n="about.eyebrow">Project info</div>
+        <h2 class="section__title" data-i18n="about.title">About</h2>
+        <p data-i18n="about.p1">Serhii cuts content for the US and European markets, moving between long-form tutorials and fifteen-second hooks without losing the plot. He's handled everything from crypto platform walkthroughs to recipe videos to gaming edits — color correction, sound, motion graphics, subtitles, and voice-over recording included.</p>
+        <p data-i18n="about.p2">Recent work leans into AI-assisted workflows: AI-generated elements woven into long-form videos, AI-powered Shorts, and AI-generated advertising content, alongside hands-on editing in Premiere Pro, After Effects, and DaVinci Resolve.</p>
+      </div>
+      <dl class="meta reveal">
+        <div class="meta__row"><dt data-i18n="meta.exp.label">Experience</dt><dd data-i18n="meta.exp.value">2+ years</dd></div>
+        <div class="meta__row"><dt data-i18n="meta.formats.label">Formats</dt><dd data-i18n="meta.formats.value">Long-form · Shorts · Reels</dd></div>
+        <div class="meta__row"><dt data-i18n="meta.markets.label">Markets</dt><dd data-i18n="meta.markets.value">United States · Europe</dd></div>
+        <div class="meta__row"><dt data-i18n="meta.langs.label">Languages</dt><dd data-i18n="meta.langs.value">English (B2) · Ukrainian (Native)</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="eyebrow" data-i18n="timeline.eyebrow">Track record</div>
+      <h2 class="section__title" data-i18n="timeline.title">Career timeline</h2>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="timeline__inner">
+        <div class="ruler">
+          <span>2024</span>
+          <span>2025</span>
+          <span>2026</span>
+          <span><span class="rec__dot" style="width:6px;height:6px;"></span><span data-i18n="timeline.present">Present</span></span>
+        </div>
+
+        <div class="track">
+          <div class="track__label">V2</div>
+          <div class="track__lane">
+            <div class="clip clip--crypto clip--active">
+              <div class="clip__job" data-i18n="timeline.v2.job">Cryptocurrency Company (NDA)</div>
+              <div class="clip__meta">2025 — 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="track">
+          <div class="track__label">V1</div>
+          <div class="track__lane">
+            <div class="clip clip--freelance clip--active">
+              <div class="clip__job" data-i18n="timeline.v1.job">Freelance Video Editor</div>
+              <div class="clip__meta">2024 — 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="track">
+          <div class="track__label">A1</div>
+          <div class="track__lane">
+            <div class="clip clip--cooking">
+              <div class="clip__job" data-i18n="timeline.a1.job">Cooking YouTube Channel</div>
+              <div class="clip__meta">2024 — 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="eyebrow" data-i18n="tools.eyebrow">Toolkit</div>
+      <h2 class="section__title" data-i18n="tools.title">What he cuts with</h2>
+    </div>
+
+    <div class="tools__grid reveal">
+      <div class="tool"><div class="tool__label" data-i18n="tools.label.edit">Edit</div><div class="tool__name">Adobe Premiere Pro</div></div>
+      <div class="tool"><div class="tool__label" data-i18n="tools.label.edit">Edit</div><div class="tool__name">DaVinci Resolve</div></div>
+      <div class="tool"><div class="tool__label" data-i18n="tools.label.motion">Motion</div><div class="tool__name">After Effects</div></div>
+      <div class="tool"><div class="tool__label" data-i18n="tools.label.grade">Grade</div><div class="tool__name" data-i18n="tools.name.color">Color Correction</div></div>
+      <div class="tool"><div class="tool__label" data-i18n="tools.label.design">Design</div><div class="tool__name" data-i18n="tools.name.motiongraphics">Motion Graphics</div></div>
+      <div class="tool"><div class="tool__label" data-i18n="tools.label.workflow">Workflow</div><div class="tool__name" data-i18n="tools.name.ai">AI Video Tools</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="reel">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="eyebrow" data-i18n="reel.eyebrow">Reel</div>
+      <h2 class="section__title" data-i18n="reel.title">Selected work</h2>
+    </div>
+
+    <a class="player reveal" href="https://drive.google.com/drive/folders/14HISvCqwXShz1PVJij_jJi8Gck9G-iqc?usp=share_link" target="_blank" rel="noopener">
+      <div class="player__frame"></div>
+      <span class="player__corner player__corner--tl">01:00:00:00</span>
+      <div class="player__play">
+        <svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M1 1.5L17 10L1 18.5V1.5Z" fill="currentColor"/></svg>
+      </div>
+      <div class="player__label" data-i18n="reel.playerLabel">View full portfolio</div>
+      <div class="player__sub" data-i18n="reel.playerSub">Selected edits — hosted on Google Drive</div>
+      <span class="player__corner player__corner--br">24 FPS</span>
+    </a>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="contact__grid">
+      <div class="contact__text reveal">
+        <div class="eyebrow" data-i18n="contact.eyebrow">Get in touch</div>
+        <h2 class="section__title" data-i18n="contact.title">Ready to render?</h2>
+        <p data-i18n="contact.text">Send over the footage, the platform, and the deadline — Serhii will get back with a plan and a timeline.</p>
+      </div>
+      <div class="contact__links reveal">
+        <a class="btn btn--primary" href="https://t.me/Pixelesation" target="_blank" rel="noopener" data-i18n="contact.telegramBtn">@Pixelesation on Telegram</a>
+        <a class="contact__phone" href="tel:+380506125734">+380 50 612 57 34</a>
+        <div class="contact__langs" data-i18n="contact.langsLine">Speaks — English (B2), Ukrainian (Native)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer__copy" data-i18n="footer.copy">© 2026 Serhii Ryasyk — Video Editor</div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+    <button type="button" class="lang-btn" data-lang="uk">UA</button>
+  </div>
+  <div class="footer__platforms">YouTube · TikTok · Instagram Reels</div>
+</footer>
+
+<script>
+  // ---------- i18n ----------
+  var translations = {
+    'nav.name': { en:'Serhii Ryasyk', uk:'Сергій Рясик' },
+    'nav.role': { en:'Video Editor', uk:'Відеомонтажер' },
+    'hero.eyebrow': { en:'Rec — Video Editor', uk:'Рек — Відеомонтажер' },
+    'hero.name.first': { en:'Serhii', uk:'Сергій' },
+    'hero.name.last': { en:'Ryasyk', uk:'Рясик' },
+    'hero.role': { en:'Video Editor — YouTube · TikTok · Reels · Shorts', uk:'Відеомонтажер — YouTube · TikTok · Reels · Shorts' },
+    'hero.bio': { en:'Serhii edits video for a living — long-form YouTube tutorials, fast-cut Shorts, and Reels built to stop the scroll. Two years in, running the full pipeline from color to sound to final export for brands across the US and Europe.', uk:'Сергій монтує відео — від довгих YouTube-туторіалів до динамічних Shorts і Reels, які зупиняють скрол. Два роки досвіду, повний цикл роботи: колір, звук, фінальний рендер — для брендів США та Європи.' },
+    'hero.cta1': { en:'Message on Telegram', uk:'Написати в Telegram' },
+    'hero.cta2': { en:'See the timeline ↓', uk:'Переглянути таймлайн ↓' },
+    'hero.tagsLabel': { en:'Industries', uk:'Індустрії' },
+    'hero.tagsList': { en:'Crypto · Health & Beauty · Food · Gaming · Advertising', uk:'Крипто · Health & Beauty · Їжа · Гейминг · Реклама' },
+    'about.eyebrow': { en:'Project info', uk:'Інфо проєкту' },
+    'about.title': { en:'About', uk:'Про мене' },
+    'about.p1': { en:"Serhii cuts content for the US and European markets, moving between long-form tutorials and fifteen-second hooks without losing the plot. He's handled everything from crypto platform walkthroughs to recipe videos to gaming edits — color correction, sound, motion graphics, subtitles, and voice-over recording included.", uk:'Сергій монтує контент для ринків США та Європи — від довгих туторіалів до п’ятнадцятисекундних хуків, не втрачаючи сенсу. Робив огляди крипто-платформ, відео з рецептами, ігровий контент — кольорокорекція, звук, моушн-графіка, субтитри та запис войсоверів включно.' },
+    'about.p2': { en:'Recent work leans into AI-assisted workflows: AI-generated elements woven into long-form videos, AI-powered Shorts, and AI-generated advertising content, alongside hands-on editing in Premiere Pro, After Effects, and DaVinci Resolve.', uk:'Останні проєкти активно використовують AI-інструменти: згенеровані елементи в довгих відео, AI-Shorts і рекламні ролики — поряд із ручним монтажем у Premiere Pro, After Effects і DaVinci Resolve.' },
+    'meta.exp.label': { en:'Experience', uk:'Досвід' },
+    'meta.exp.value': { en:'2+ years', uk:'2+ роки' },
+    'meta.formats.label': { en:'Formats', uk:'Формати' },
+    'meta.formats.value': { en:'Long-form · Shorts · Reels', uk:'Довгі відео · Shorts · Reels' },
+    'meta.markets.label': { en:'Markets', uk:'Ринки' },
+    'meta.markets.value': { en:'United States · Europe', uk:'США · Європа' },
+    'meta.langs.label': { en:'Languages', uk:'Мови' },
+    'meta.langs.value': { en:'English (B2) · Ukrainian (Native)', uk:'Англійська (B2) · Українська (рідна)' },
+    'timeline.eyebrow': { en:'Track record', uk:'Досвід роботи' },
+    'timeline.title': { en:'Career timeline', uk:"Таймлайн кар'єри" },
+    'timeline.present': { en:'Present', uk:'Зараз' },
+    'timeline.v2.job': { en:'Cryptocurrency Company (NDA)', uk:'Криптовалютна компанія (NDA)' },
+    'timeline.v1.job': { en:'Freelance Video Editor', uk:'Фриланс-відеомонтажер' },
+    'timeline.a1.job': { en:'Cooking YouTube Channel', uk:'Кулінарний YouTube-канал' },
+    'tools.eyebrow': { en:'Toolkit', uk:'Інструменти' },
+    'tools.title': { en:'What he cuts with', uk:'Чим монтує' },
+    'tools.label.edit': { en:'Edit', uk:'Монтаж' },
+    'tools.label.motion': { en:'Motion', uk:'Моушн' },
+    'tools.label.grade': { en:'Grade', uk:'Колор' },
+    'tools.label.design': { en:'Design', uk:'Дизайн' },
+    'tools.label.workflow': { en:'Workflow', uk:'Процес' },
+    'tools.name.color': { en:'Color Correction', uk:'Кольорокорекція' },
+    'tools.name.motiongraphics': { en:'Motion Graphics', uk:'Моушн-графіка' },
+    'tools.name.ai': { en:'AI Video Tools', uk:'AI-інструменти для відео' },
+    'reel.eyebrow': { en:'Reel', uk:'Шоурил' },
+    'reel.title': { en:'Selected work', uk:'Обрані роботи' },
+    'reel.playerLabel': { en:'View full portfolio', uk:'Переглянути повне портфоліо' },
+    'reel.playerSub': { en:'Selected edits — hosted on Google Drive', uk:'Добірка робіт — на Google Drive' },
+    'contact.eyebrow': { en:'Get in touch', uk:"Зв'язок" },
+    'contact.title': { en:'Ready to render?', uk:'Готові рендерити?' },
+    'contact.text': { en:'Send over the footage, the platform, and the deadline — Serhii will get back with a plan and a timeline.', uk:'Надішліть матеріал, платформу та дедлайн — Сергій відповість із планом і термінами.' },
+    'contact.telegramBtn': { en:'@Pixelesation on Telegram', uk:'Telegram: @Pixelesation' },
+    'contact.langsLine': { en:'Speaks — English (B2), Ukrainian (Native)', uk:'Розмовляє — англійська (B2), українська (рідна)' },
+    'footer.copy': { en:'© 2026 Serhii Ryasyk — Video Editor', uk:'© 2026 Сергій Рясик — Відеомонтажер' }
+  };
+
+  function setLang(lang){
+    document.documentElement.setAttribute('lang', lang);
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var entry = translations[el.getAttribute('data-i18n')];
+      if(entry && entry[lang]) el.textContent = entry[lang];
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(btn){
+      btn.classList.toggle('is-active', btn.dataset.lang === lang);
+    });
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ setLang(btn.dataset.lang); });
+  });
+
+  // ---------- theme toggle ----------
+  (function(){
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+    });
+  })();
+
+  // ---------- live timecode readout ----------
+  (function(){
+    var el = document.getElementById('timecode');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!el) return;
+    if(reduceMotion){ el.textContent = '00:02:24:12'; return; }
+    var frame = 0, fps = 24;
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function tick(){
+      frame++;
+      var ff = frame % fps;
+      var totalSeconds = Math.floor(frame / fps);
+      var ss = totalSeconds % 60;
+      var totalMinutes = Math.floor(totalSeconds / 60);
+      var mm = totalMinutes % 60;
+      var hh = Math.floor(totalMinutes / 60);
+      el.textContent = pad(hh) + ':' + pad(mm) + ':' + pad(ss) + ':' + pad(ff);
+    }
+    setInterval(tick, 1000/fps);
+  })();
+
+  // ---------- scroll reveal ----------
+  (function(){
+    var items = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      items.forEach(function(el){ el.classList.add('is-visible'); });
+      return;
+    }
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(function(el){ observer.observe(el); });
+  })();
+
+  // ---------- nav border on scroll ----------
+  (function(){
+    var nav = document.getElementById('nav');
+    window.addEventListener('scroll', function(){
+      nav.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+  })();
+</script>
+
+</body>
+</html>
